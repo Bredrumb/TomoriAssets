@@ -1,0 +1,14 @@
+{
+  "name": "tomori-assets",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "check-media-size": "bun scripts/checkMedia.ts",
+    "compress-media": "bun scripts/compressMedia.ts",
+    "bundle": "bun scripts/bundle.ts"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
+  }
+}

@@ -1,0 +1,33 @@
+import { mediaFiles, PERSONA_LIMIT } from "./media";
+
+const cards = new Set<string>();
+const avatars = new Set<string>();
+const requiredFonts = new Set(["fonts/NotoSansJP-Regular.ttf", "fonts/NotoSansJP-Bold.ttf", "fonts/OFL.txt"]);
+const errors: string[] = [];
+
+for (const { path, size } of mediaFiles()) {
+  if (!size) errors.push(`Empty file at ${path}`);
+  if (requiredFonts.delete(path)) continue;
+  if (/^personas\/[a-z0-9_-]+\/(?:(?:sprites|character-reference)\/)?[a-z0-9_-]+\.png$/.test(path)) {
+    if (size > PERSONA_LIMIT) errors.push(`${path} exceeds 1 MiB. Run bun run compress-media.`);
+    const parts = path.split("/");
+    if (parts.length === 3) {
+      if (avatars.has(parts[1])) errors.push(`Multiple avatars in personas/${parts[1]}`);
+      avatars.add(parts[1]);
+    }
+  } else if (/^release-cards\/v[0-9]+(?:\.[0-9]+)*[a-z]?\/[a-z0-9_-]+\.(?:webp|gif)$/.test(path)) {
+    const version = path.split("/")[1];
+    if (cards.has(version)) errors.push(`Multiple release cards for ${version}`);
+    cards.add(version);
+  } else {
+    errors.push(`Unsupported media path ${path}`);
+  }
+}
+
+for (const path of requiredFonts) errors.push(`Missing ${path}`);
+if (!avatars.size) errors.push("No persona avatars found.");
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exit(1);
+}
+console.log(`Checked ${avatars.size} avatars, persona artwork, fonts and ${cards.size} release cards.`);
