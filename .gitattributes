@@ -3,3 +3,5 @@
 *.webp binary
 *.gif binary
 *.ttf binary
+*.wav binary
+*.flac binary

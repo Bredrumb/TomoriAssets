@@ -2,6 +2,7 @@ import { mediaFiles, PERSONA_LIMIT } from "./media";
 
 const cards = new Set<string>();
 const avatars = new Set<string>();
+const voices = new Set<string>();
 const requiredFonts = new Set(["fonts/NotoSansJP-Regular.ttf", "fonts/NotoSansJP-Bold.ttf", "fonts/OFL.txt"]);
 const errors: string[] = [];
 
@@ -15,6 +16,12 @@ for (const { path, size } of mediaFiles()) {
       if (avatars.has(parts[1])) errors.push(`Multiple avatars in personas/${parts[1]}`);
       avatars.add(parts[1]);
     }
+  } else if (/^personas\/[a-z0-9_-]+\/voice\/[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\.(?:wav|flac)$/.test(path)) {
+    const stem = path.slice(0, path.lastIndexOf("."));
+    if (voices.has(stem)) errors.push(`Multiple voice references for ${stem}`);
+    voices.add(stem);
+    const limit = path.endsWith(".flac") ? 3 : 1;
+    if (size > limit * PERSONA_LIMIT) errors.push(`${path} exceeds ${limit} MiB.`);
   } else if (/^release-cards\/v[0-9]+(?:\.[0-9]+)*[a-z]?\/[a-z0-9_-]+\.(?:webp|gif)$/.test(path)) {
     const version = path.split("/")[1];
     if (cards.has(version)) errors.push(`Multiple release cards for ${version}`);
@@ -30,4 +37,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`Checked ${avatars.size} avatars, persona artwork, fonts and ${cards.size} release cards.`);
+console.log(`Checked ${avatars.size} avatars, ${voices.size} voice references, persona artwork, fonts and ${cards.size} release cards.`);

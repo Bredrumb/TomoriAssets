@@ -1,16 +1,20 @@
 # TomoriAssets
 
-TomoriBot downloads preset artwork and fonts from numbered releases of this repository.
+TomoriBot downloads preset artwork, voice references and fonts from numbered releases of this repository.
 Each bot version pins a manifest with SHA-256 checksums. Release cards go directly on the
 corresponding [TomoriBot release](https://github.com/Bredrumb/TomoriBot/releases).
 
-## Contribute art
+## Contribute media
 
 Use Bun 1.4.5. Run `bun install --frozen-lockfile` once, then add your files.
 
 - Put one PNG avatar directly in `personas/<preset>/`. Put expressions in `sprites/`
   and the full-body image in `character-reference/` inside that folder. Each PNG can be
   up to 1 MiB. Use lowercase letters, digits, underscores and hyphens for names.
+- Put one mono 16-bit clip per language in `personas/<preset>/voice/`. Use the locale
+  as the filename, such as `en-US.wav` or `ja.flac`. Use a sample rate of at least 16 kHz.
+  WAV files can be up to 1 MiB and lossless FLAC files up to 3 MiB. Keep the transcript
+  and voice design prompt in the matching TomoriBot locale file.
 - Put one WebP or GIF in `release-cards/v<version>/`. Merge the card before deployment.
   In TomoriBot's release notes, put `![Release Picture](card.webp)` on its own line
   with the actual file name. A card needs no bundle release.
@@ -23,8 +27,8 @@ the source outside `release-cards/` before committing.
 
 To try new artwork locally, run `bun run setup:assets` in TomoriBot and copy your test
 files into `src/db/seed/catalog/personas/<preset>/`. Keep your originals here.
-Submit the art first. Once a maintainer publishes the bundle, include its manifest
-with any new sprite or character reference declarations in TomoriBot.
+Submit the media first. Once a maintainer publishes the bundle, include its manifest
+with any new sprite, character or voice reference declarations in TomoriBot.
 
 ## Publish a bundle
 
@@ -33,7 +37,7 @@ For example, the first release uses these commands.
 
 ```sh
 bun run bundle assets-v1
-gh release create assets-v1 dist/personas.tar.gz dist/fonts.tar.gz dist/assets.manifest.json --target "$(git rev-parse HEAD)" --title assets-v1 --notes "Preset artwork and Noto Sans JP fonts for TomoriBot."
+gh release create assets-v1 dist/personas.tar.gz dist/fonts.tar.gz dist/assets.manifest.json --target "$(git rev-parse HEAD)" --title assets-v1 --notes "Preset artwork, voice references and Noto Sans JP fonts for TomoriBot."
 ```
 
 Copy the exact `dist/assets.manifest.json` into the TomoriBot root. Test a clean install
