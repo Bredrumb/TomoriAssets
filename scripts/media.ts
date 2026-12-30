@@ -1,6 +1,7 @@
 import { lstatSync } from "node:fs";
 
 export const PERSONA_LIMIT = 1024 * 1024;
+export const ARCHIVE_LIMIT = 64 * 1024 * 1024;
 
 export function mediaFiles() {
   const result = Bun.spawnSync([
@@ -14,6 +15,7 @@ export function mediaFiles() {
     "personas",
     "release-cards",
     "fonts",
+    "dashboard",
   ]);
   if (result.exitCode !== 0) throw new Error(result.stderr.toString());
   return result.stdout
